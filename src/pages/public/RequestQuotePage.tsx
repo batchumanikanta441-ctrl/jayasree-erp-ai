@@ -148,7 +148,7 @@ export default function RequestQuotePage() {
                     <div style={{ padding: '1.25rem', background: 'var(--bg-tertiary)', borderRadius: 'var(--radius-md)', fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 2 }}>
                       <p>📦 Your quote request is ready to submit.</p>
                       <p>⚡ We typically respond within 2 hours during business hours.</p>
-                      <p>📞 For urgent requirements, call us at +91 98765 43200.</p>
+                      <p>📞 For urgent requirements, call us at +91 91002 77157.</p>
                     </div>
                     <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between' }}>
                       <button type="button" onClick={() => setStep(2)} className="btn btn-secondary">Back</button>

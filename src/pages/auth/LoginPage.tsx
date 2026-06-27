@@ -1,31 +1,100 @@
-import { useState } from 'react';
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Eye, EyeOff, LogIn, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { useAuthStore } from '@/stores/authStore';
+
+
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loginType, setLoginType] = useState<'customer' | 'owner'>('owner');
   const [error, setError] = useState('');
-  const { login, loginAsCustomer, isLoading } = useAuthStore();
+  const [success, setSuccess] = useState("");
+  const [timer, setTimer] = useState(0);
+  const {
+  login,
+  loginAsCustomer,
+  sendOTP,
+  verifyOTP,
+  isLoading,
+} = useAuthStore();
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (timer <= 0) return;
+
+    const interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(interval);
+}, [timer]);
+
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    let success = false;
-    if (loginType === 'owner') {
-      success = await login(email, password);
-      if (success) navigate('/erp');
+  e.preventDefault();
+
+  setError("");
+
+  let success = false;
+
+  if (loginType === "owner") {
+    success = await verifyOTP(email, otp);
+
+    if (success) {
+      navigate("/erp");
     } else {
-      success = await loginAsCustomer(email, password);
-      if (success) navigate('/customer');
+      setError("Invalid OTP");
     }
-    if (!success) setError('Invalid credentials. Try the demo accounts below.');
-  };
+
+    return;
+  }
+
+  success = await loginAsCustomer(email, password);
+
+  if (success) {
+    navigate("/customer");
+  } else {
+    setError("Invalid credentials");
+  }
+};
+const handleSendOTP = async () => {
+  if (!email) {
+    setError("Enter Email or Phone");
+    return;
+  }
+
+  const success = await sendOTP(email);
+
+  if (success) {
+    setError("");
+    setSuccess("OTP sent successfully.");
+    setOtpSent(true);
+    setTimer(60);
+  } else {
+    setSuccess("");
+    setError("Unable to send OTP");
+  }
+};
+const handleVerifyOTP = async () => {
+  if (!otp) {
+    setError("Enter OTP");
+    return;
+  }
+
+  const ok = await verifyOTP(email, otp);
+
+  if (ok) {
+    navigate("/erp");
+  } else {
+    setSuccess("");
+    setError("Invalid OTP");
+  }
+};
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', background: 'var(--bg-primary)' }}>
@@ -85,27 +154,160 @@ export default function LoginPage() {
               {error}
             </div>
           )}
+          {success && (
+  <div
+    style={{
+      padding: "12px",
+      background: "#16a34a20",
+      border: "1px solid #16a34a",
+      color: "#22c55e",
+      borderRadius: 8,
+      marginBottom: 15,
+    }}
+  >
+    {success}
+  </div>
+)}
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div className="input-group">
-              <label className="input-label">Email Address</label>
-              <input className="input-field" type="email" required placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
-            </div>
-            <div className="input-group">
-              <label className="input-label" style={{ display: 'flex', justifyContent: 'space-between' }}>
-                Password
-                <Link to="/login" style={{ fontSize: '0.8rem', color: 'var(--color-accent-400)' }}>Forgot?</Link>
+              <label className="input-label">
+                 {loginType === "owner"
+                 ? "Email or Phone"
+                 : "Email Address"}
               </label>
-              <div style={{ position: 'relative' }}>
-                <input className="input-field" type={showPassword ? 'text' : 'password'} required placeholder="••••••••" value={password} onChange={e => setPassword(e.target.value)} style={{ paddingRight: 40 }} />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)' }}>
-                  {showPassword ? <EyeOff size={18} color="var(--text-muted)" /> : <Eye size={18} color="var(--text-muted)" />}
-                </button>
-              </div>
+              <input className="input-field" type="text" required placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} />
             </div>
-            <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }} disabled={isLoading}>
-              {isLoading ? 'Signing in...' : <><LogIn size={18} /> Sign In</>}
-            </button>
+            {loginType === "customer" ? (
+  <div className="input-group">
+    <label
+      className="input-label"
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+      }}
+    >
+      Password
+
+      <Link
+        to="/login"
+        style={{
+          fontSize: "0.8rem",
+          color: "var(--color-accent-400)",
+        }}
+      >
+        Forgot?
+      </Link>
+    </label>
+
+    <div style={{ position: "relative" }}>
+      <input
+        className="input-field"
+        type={showPassword ? "text" : "password"}
+        required
+        placeholder="••••••••"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        style={{ paddingRight: 40 }}
+      />
+
+      <button
+        type="button"
+        onClick={() => setShowPassword(!showPassword)}
+        style={{
+          position: "absolute",
+          right: 12,
+          top: "50%",
+          transform: "translateY(-50%)",
+        }}
+      >
+        {showPassword ? (
+          <EyeOff size={18} color="var(--text-muted)" />
+        ) : (
+          <Eye size={18} color="var(--text-muted)" />
+        )}
+      </button>
+    </div>
+  </div>
+) : (
+  <div className="input-group">
+    <label className="input-label">
+      OTP
+    </label>
+
+    <input
+      className="input-field"
+      placeholder="Enter OTP"
+      value={otp}
+      onChange={(e) => setOtp(e.target.value)}
+    />
+
+    {otpSent && (
+    <div
+        style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginTop: "8px",
+            marginBottom: "20px",
+            fontSize: "14px",
+        }}
+    >
+        <span style={{ color: "#22c55e" }}>
+            OTP expires in {timer}sec
+        </span>
+
+        <button
+            type="button"
+            disabled={timer > 0}
+            onClick={handleSendOTP}
+            style={{
+                background: "transparent",
+                border: "none",
+                color: timer > 0 ? "#666" : "#f59e0b",
+                cursor: timer > 0 ? "not-allowed" : "pointer",
+                fontWeight: 600,
+            }}
+        >
+            {timer > 0
+                ? `Resend OTP (${timer})`
+                : "Resend OTP"}
+        </button>
+    </div>
+)}
+  </div>
+)}
+            {loginType === "owner" ? (
+  <>
+    {!otpSent ? (
+      <button
+        type="button"
+        className="btn btn-primary btn-lg"
+        style={{ width: "100%" }}
+        onClick={handleSendOTP}
+      >
+        Send OTP
+      </button>
+    ) : (
+      <button
+    type="button"
+    className="btn btn-primary btn-lg"
+    style={{ width: "100%" }}
+    onClick={handleVerifyOTP}
+>
+    Verify OTP & Login
+</button>
+    )}
+  </>
+) : (
+  <button
+    type="submit"
+    className="btn btn-primary btn-lg"
+    style={{ width: "100%" }}
+  >
+    Customer Login
+  </button>
+)}
           </form>
 
           <p style={{ textAlign: 'center', marginTop: '1.5rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
@@ -114,7 +316,7 @@ export default function LoginPage() {
           </p>
 
           {/* Demo credentials */}
-          <div style={{ marginTop: '2rem', padding: '1rem', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-primary)' }}>
+          {/* <div style={{ marginTop: '2rem', padding: '1rem', background: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-primary)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
               <Sparkles size={14} color="var(--color-accent-400)" />
               <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-accent-400)' }}>DEMO ACCOUNTS</span>
@@ -123,7 +325,7 @@ export default function LoginPage() {
               <p><strong style={{ color: 'var(--text-secondary)' }}>Owner:</strong> owner@jayasree.in / any password</p>
               <p><strong style={{ color: 'var(--text-secondary)' }}>Customer:</strong> any email / any password</p>
             </div>
-          </div>
+          </div> */}
 
           <Link to="/" style={{ display: 'block', textAlign: 'center', marginTop: '1.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
             ← Back to Website
@@ -139,3 +341,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+

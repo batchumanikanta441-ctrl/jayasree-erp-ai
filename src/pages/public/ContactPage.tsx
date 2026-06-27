@@ -87,7 +87,7 @@ export default function ContactPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {[
                   { icon: MapPin, title: 'Visit Us', lines: ['45 Industrial Area, Nacharam', 'Hyderabad, Telangana - 500076', 'India'] },
-                  { icon: Phone, title: 'Call Us', lines: ['+91 98765 43200', '+91 98765 43201', 'Toll Free: 1800-123-4567'] },
+                  { icon: Phone, title: 'Call Us', lines: ['+91 91002 77157', '+91 98765 43201', 'Toll Free: 1800-123-4567'] },
                   { icon: Mail, title: 'Email Us', lines: ['info@jayasree-enterprises.in', 'sales@jayasree-enterprises.in', 'support@jayasree-enterprises.in'] },
                   { icon: Clock, title: 'Working Hours', lines: ['Monday - Saturday', '9:00 AM - 7:00 PM', 'Sunday: Closed (Emergency available)'] },
                 ].map((info) => {

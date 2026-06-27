@@ -8,8 +8,16 @@ import {
 
 import { formatCurrency } from "@/lib/utils";
 
-import { getInvoices } from "@/services/invoiceService";
+import {
+  getInvoices,
+  createInvoice,
+} from "@/services/invoiceService";
+
 import { getPayments } from "@/services/paymentService";
+
+import { getOrders } from "@/services/orderService";
+
+import { X } from "lucide-react";
 
 export default function BillingPage() {
 
@@ -21,10 +29,55 @@ export default function BillingPage() {
   const [paymentList, setPaymentList] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+const [creating, setCreating] = useState(false);
+
+const [orderList, setOrderList] = useState<any[]>([]);
+
+const [selectedOrder, setSelectedOrder] = useState("");
 
   useEffect(() => {
-    loadData();
-  }, []);
+  loadData();
+  loadOrders();
+}, []);
+
+const handleCreateInvoice = async () => {
+  if (!selectedOrder) {
+    alert("Please select a Sales Order.");
+    return;
+  }
+
+  try {
+    setCreating(true);
+
+    await createInvoice({
+      sales_order_id: Number(selectedOrder),
+    });
+
+    await loadData();
+
+    setShowCreateModal(false);
+
+    setSelectedOrder("");
+
+    alert("Invoice created successfully.");
+  } catch (error) {
+    console.error(error);
+    alert("Unable to create invoice.");
+  } finally {
+    setCreating(false);
+  }
+};
+
+  const loadOrders = async () => {
+  try {
+    const data = await getOrders();
+    setOrderList(data);
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   const loadData = async () => {
     try {
@@ -93,10 +146,13 @@ export default function BillingPage() {
           </p>
         </div>
 
-        <button className="btn btn-primary">
-          <Plus size={16} />
-          Create Invoice
-        </button>
+        <button
+  className="btn btn-primary"
+  onClick={() => setShowCreateModal(true)}
+>
+  <Plus size={16} />
+  Create Invoice
+</button>
       </div>
 
       {/* Quick Stats */}
@@ -407,6 +463,87 @@ export default function BillingPage() {
           </button>
         </div>
       )}
+
+
+      {showCreateModal && (
+  <div
+    style={{
+      position: "fixed",
+      inset: 0,
+      background: "rgba(0,0,0,0.45)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 1000,
+    }}
+  >
+    <div
+      className="glass-card"
+      style={{
+        width: 500,
+        maxWidth: "95%",
+        padding: 24,
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          marginBottom: 20,
+        }}
+      >
+        <h2>Create Invoice</h2>
+
+        <button
+          className="btn btn-secondary"
+          onClick={() => setShowCreateModal(false)}
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      <select
+        className="input-field"
+        value={selectedOrder}
+        onChange={(e) =>
+          setSelectedOrder(e.target.value)
+        }
+      >
+        <option value="">Select Sales Order</option>
+
+        {orderList.map((o: any) => (
+          <option key={o.id} value={o.id}>
+            Order #{o.id}
+          </option>
+        ))}
+      </select>
+
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          gap: 12,
+          marginTop: 24,
+        }}
+      >
+        <button
+          className="btn btn-secondary"
+          onClick={() => setShowCreateModal(false)}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="btn btn-primary"
+          onClick={handleCreateInvoice}
+          disabled={creating}
+        >
+          {creating ? "Creating..." : "Generate Invoice"}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
 
     </div>
   );

@@ -360,7 +360,7 @@ export default function HomePage() {
               <Link to="/request-quote" className="btn btn-primary btn-lg">
                 Get Free Quote <ArrowRight size={18} />
               </Link>
-              <a href="tel:+919876543200" className="btn btn-secondary btn-lg">
+              <a href="tel:+919100277157" className="btn btn-secondary btn-lg">
                 <Phone size={18} /> Call Us Now
               </a>
             </div>

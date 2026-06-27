@@ -453,7 +453,7 @@ export const currentUser: import('@/types').User = {
   id: 'u1',
   email: 'owner@jayasree.in',
   name: 'Jayasree Kumar',
-  phone: '+919876543200',
+  phone: '+919100277157',
   role: 'owner',
   avatar: '',
   isVerified: true,

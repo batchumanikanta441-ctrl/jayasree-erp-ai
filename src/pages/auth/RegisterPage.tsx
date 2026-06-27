@@ -16,7 +16,17 @@ export default function RegisterPage() {
     if (form.password !== form.confirmPassword) { setError('Passwords do not match'); return; }
     if (form.password.length < 6) { setError('Password must be at least 6 characters'); return; }
     const success = await register(form);
-    if (success) navigate('/login');
+
+if (success) {
+    navigate("/login", {
+        state: {
+            customerEmail: form.email,
+            customerPhone: form.phone,
+        },
+    });
+} else {
+    setError("Registration failed. Please try again.");
+}
   };
 
   return (

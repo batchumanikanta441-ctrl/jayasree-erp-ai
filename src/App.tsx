@@ -35,6 +35,7 @@ import InventoryPage from '@/pages/erp/InventoryPage';
 import ERPCustomersPage from '@/pages/erp/CustomersPage';
 import SalesOrdersPage from '@/pages/erp/SalesOrdersPage';
 import SuppliersPage from '@/pages/erp/SuppliersPage';
+import PurchasePage from '@/pages/erp/PurchasePage';
 import BillingPage from '@/pages/erp/BillingPage';
 import ReportsPage from '@/pages/erp/ReportsPage';
 import AnalyticsPage from '@/pages/erp/AnalyticsPage';
@@ -103,6 +104,7 @@ export default function App() {
           <Route path="customers" element={<ERPCustomersPage />} />
           <Route path="sales" element={<SalesOrdersPage />} />
           <Route path="suppliers" element={<SuppliersPage />} />
+          <Route path="purchases" element={<PurchasePage />} />
           <Route path="billing" element={<BillingPage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="analytics" element={<AnalyticsPage />} />

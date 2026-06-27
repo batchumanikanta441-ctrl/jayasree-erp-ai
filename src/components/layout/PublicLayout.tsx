@@ -239,7 +239,7 @@ export default function PublicLayout() {
               <h4 style={{ fontFamily: 'var(--font-display)', fontSize: '1rem', marginBottom: '1.25rem', color: 'var(--text-primary)' }}>Contact Us</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', color: 'var(--text-muted)', fontSize: '0.875rem' }}>
                 <p>📍 45 Industrial Area, Nacharam,<br />Hyderabad, Telangana - 500076</p>
-                <p>📞 +91 98765 43200</p>
+                <p>📞 +91 91002 77157</p>
                 <p>✉️ info@jayasree-enterprises.in</p>
                 <p>⏰ Mon - Sat: 9:00 AM - 7:00 PM</p>
               </div>

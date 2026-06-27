@@ -12,11 +12,12 @@ const erpNav = [
     { label: 'Dashboard', path: '/erp', icon: LayoutDashboard },
   ]},
   { section: 'Operations', items: [
-    { label: 'Inventory', path: '/erp/inventory', icon: Package },
-    { label: 'Sales & Orders', path: '/erp/sales', icon: ShoppingCart },
-    { label: 'Customers', path: '/erp/customers', icon: Users },
-    { label: 'Suppliers', path: '/erp/suppliers', icon: Truck },
-  ]},
+  { label: 'Inventory', path: '/erp/inventory', icon: Package },
+  { label: 'Sales & Orders', path: '/erp/sales', icon: ShoppingCart },
+  { label: 'Customers', path: '/erp/customers', icon: Users },
+  { label: 'Suppliers', path: '/erp/suppliers', icon: Truck },
+  { label: 'Purchases', path: '/erp/purchases', icon: Package },
+]},
   { section: 'Finance', items: [
     { label: 'Billing & Invoices', path: '/erp/billing', icon: Receipt },
     { label: 'Reports', path: '/erp/reports', icon: FileBarChart },

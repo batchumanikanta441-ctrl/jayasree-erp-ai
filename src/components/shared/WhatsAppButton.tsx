@@ -2,7 +2,7 @@ import { MessageCircle } from 'lucide-react';
 import { getWhatsAppUrl } from '@/lib/utils';
 
 export default function WhatsAppButton() {
-  const phoneNumber = '919876543200';
+  const phoneNumber = '919100277157'; // Jayasree Enterprises WhatsApp number
   const message = 'Hello Jayasree Enterprises! I would like to inquire about your products.';
 
   return (
