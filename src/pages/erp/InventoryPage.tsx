@@ -69,12 +69,33 @@ export default function InventoryPage() {
       setSaving(true);
 
       await createProduct({
-        name: newProduct.name,
-        category: newProduct.category,
-        price: Number(newProduct.price),
-        stock: Number(newProduct.stock),
-        unit: newProduct.unit,
-      });
+  name: newProduct.name,
+  category: newProduct.category,
+
+  brand: "Jayasree",
+
+  description: newProduct.name,
+
+  price: Number(newProduct.price),
+
+  mrp: Number(newProduct.price),
+
+  stock: Number(newProduct.stock),
+
+  unit: newProduct.unit,
+
+  image: "",
+
+  rating: 5,
+
+  review_count: 0,
+
+  min_order_qty: 1,
+
+  slug: newProduct.name
+    .toLowerCase()
+    .replace(/\s+/g, "-"),
+});
 
       await loadProducts();
 
@@ -119,13 +140,34 @@ const handleUpdateProduct = async () => {
   try {
     setSaving(true);
 
-    await updateProduct(editingProduct.id, {
-      name: editingProduct.name,
-      category: editingProduct.category,
-      price: Number(editingProduct.price),
-      stock: Number(editingProduct.stock),
-      unit: editingProduct.unit,
-    });
+    await updateProduct(editingProduct.id,{
+    name: editingProduct.name,
+    category: editingProduct.category,
+
+    brand: editingProduct.brand || "Jayasree",
+
+    description: editingProduct.description || editingProduct.name,
+
+    price:Number(editingProduct.price),
+
+    mrp: editingProduct.mrp || Number(editingProduct.price),
+
+    stock:Number(editingProduct.stock),
+
+    unit:editingProduct.unit,
+
+    image: editingProduct.image || "",
+
+    rating: editingProduct.rating || 5,
+
+    review_count: editingProduct.review_count || 0,
+
+    min_order_qty: editingProduct.min_order_qty || 1,
+
+    slug:
+      editingProduct.slug ||
+      editingProduct.name.toLowerCase().replace(/\s+/g,"-"),
+});
 
     setShowEditModal(false);
     setEditingProduct(null);

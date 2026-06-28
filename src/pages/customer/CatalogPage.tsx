@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, Package, Star, ShoppingCart, Filter } from 'lucide-react';
-import { products } from '@/data/mockData';
+import { useEffect } from "react";
+import api from "@/lib/api";
 import { formatCurrency, categoryLabels } from '@/lib/utils';
 import { useCartStore } from '@/stores/cartStore';
 
@@ -13,6 +14,47 @@ export default function CatalogPage() {
   const [category, setCategory] = useState('all');
   const [sortBy, setSortBy] = useState('name');
   const addItem = useCartStore(s => s.addItem);
+
+  const [products, setProducts] = useState<any[]>([]);
+
+  useEffect(() => {
+    fetchProducts();
+}, []);
+
+const fetchProducts = async () => {
+    try {
+        const response = await api.get("/products");
+
+        const formattedProducts = response.data.map((p: any) => ({
+  ...p,
+
+  // Backend -> Frontend mapping
+  stockQty: p.stock,
+  minOrderQty: p.min_order_qty ?? 1,
+  reviewCount: p.review_count ?? 0,
+
+  gstRate: p.gst_rate ?? 18,
+  reorderLevel: p.reorder_level ?? 10,
+  categoryLabel: p.category,
+
+  shortDescription: p.description ?? "",
+  discount: p.discount ?? 0,
+  specifications: {},
+  images: [],
+  tags: [],
+  weight: 0,
+  weightUnit: "Kg",
+  warehouseId: "",
+  isFeatured: false,
+
+  slug: p.slug ?? "",
+}));
+
+setProducts(formattedProducts);
+    } catch (error) {
+        console.error(error);
+    }
+};
 
   const filtered = products
     .filter(p => category === 'all' || p.category === category)
@@ -76,7 +118,9 @@ export default function CatalogPage() {
                   <span className={`badge ${product.stockQty > product.reorderLevel ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '0.6rem' }}>
                     {product.stockQty > product.reorderLevel ? 'In Stock' : 'Low Stock'}
                   </span>
-                  <button onClick={() => addItem(product)} className="btn btn-primary btn-sm" style={{ fontSize: '0.75rem', padding: '0.375rem 0.75rem' }}>
+                  <button onClick={() =>
+  addItem(product, product.minOrderQty)
+} className="btn btn-primary btn-sm" style={{ fontSize: '0.75rem', padding: '0.375rem 0.75rem' }}>
                     <ShoppingCart size={13} /> Add
                   </button>
                 </div>

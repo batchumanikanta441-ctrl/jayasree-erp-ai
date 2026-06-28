@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loginType, setLoginType] = useState<'customer' | 'owner'>('owner');
   const [error, setError] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
   const [success, setSuccess] = useState("");
   const [timer, setTimer] = useState(0);
   const {
@@ -68,7 +69,11 @@ const handleSendOTP = async () => {
     return;
   }
 
+  setSendingOtp(true);
+
   const success = await sendOTP(email);
+
+  setSendingOtp(false);
 
   if (success) {
     setError("");
@@ -281,13 +286,36 @@ const handleVerifyOTP = async () => {
   <>
     {!otpSent ? (
       <button
-        type="button"
-        className="btn btn-primary btn-lg"
-        style={{ width: "100%" }}
-        onClick={handleSendOTP}
-      >
-        Send OTP
-      </button>
+  type="button"
+  className="btn btn-primary btn-lg"
+  onClick={handleSendOTP}
+  disabled={sendingOtp}
+  style={{
+    width: "100%",
+    opacity: sendingOtp ? 0.7 : 1,
+    cursor: sendingOtp ? "not-allowed" : "pointer",
+  }}
+>
+  {sendingOtp ? (
+    <>
+      <span
+        style={{
+          width: "16px",
+          height: "16px",
+          border: "2px solid rgba(255,255,255,0.4)",
+          borderTop: "2px solid white",
+          borderRadius: "50%",
+          display: "inline-block",
+          marginRight: "8px",
+          animation: "spin 1s linear infinite",
+        }}
+      />
+      Sending OTP...
+    </>
+  ) : (
+    "Send OTP"
+  )}
+</button>
     ) : (
       <button
     type="button"
@@ -337,7 +365,18 @@ const handleVerifyOTP = async () => {
         @media (max-width: 768px) {
           .desktop-nav { display: none !important; }
         }
-      `}</style>
+          @keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+      `}
+      
+      </style>
     </div>
   );
 }

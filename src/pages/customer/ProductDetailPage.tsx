@@ -1,15 +1,31 @@
 import { useParams, Link } from 'react-router-dom';
 import { Package, Star, ShoppingCart, ArrowLeft, Shield, Truck, Clock } from 'lucide-react';
-import { products } from '@/data/mockData';
+import api from "@/lib/api";
+import { useEffect } from "react";
 import { formatCurrency } from '@/lib/utils';
 import { useCartStore } from '@/stores/cartStore';
 import { useState } from 'react';
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
-  const product = products.find(p => p.slug === slug) || products[0];
+  const [products, setProducts] = useState<any[]>([]);
+  const product =
+    products.find((p) => String(p.id) === slug) ||
+    products[0];
   const addItem = useCartStore(s => s.addItem);
   const [qty, setQty] = useState(product.minOrderQty);
+  useEffect(() => {
+    fetchProducts();
+}, []);
+
+const fetchProducts = async () => {
+    try {
+        const response = await api.get("/products");
+        setProducts(response.data);
+    } catch (err) {
+        console.error(err);
+    }
+};
 
   return (
     <div>

@@ -1,89 +1,231 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import type { CartItem, Product } from '@/types';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { CartItem, Product } from "@/types";
 
 interface CartStore {
-  items: CartItem[];
-  addItem: (product: Product, quantity?: number) => void;
-  removeItem: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
-  getSubtotal: () => number;
-  getGstAmount: () => number;
-  getShippingCharges: () => number;
-  getTotalAmount: () => number;
-  getItemCount: () => number;
+    items: CartItem[];
+
+    addItem: (product: Product, quantity?: number) => void;
+
+    removeItem: (productId: string) => void;
+
+    updateQuantity: (
+        productId: string,
+        quantity: number
+    ) => void;
+
+    clearCart: () => void;
+
+    getSubtotal: () => number;
+
+    getGstAmount: () => number;
+
+    getShippingCharges: () => number;
+
+    getTotalAmount: () => number;
+
+    getItemCount: () => number;
 }
 
 export const useCartStore = create<CartStore>()(
-  persist(
-    (set, get) => ({
-      items: [],
+persist(
+(set, get) => ({
 
-      addItem: (product: Product, quantity = 1) => {
-        set((state) => {
-          const existing = state.items.find(item => item.productId === product.id);
-          if (existing) {
-            return {
-              items: state.items.map(item =>
-                item.productId === product.id
-                  ? { ...item, quantity: Math.min(item.quantity + quantity, product.maxOrderQty) }
-                  : item
-              ),
-            };
-          }
-          return {
-            items: [...state.items, { productId: product.id, product, quantity: Math.max(quantity, product.minOrderQty) }],
-          };
-        });
-      },
+items: [],
 
-      removeItem: (productId: string) => {
-        set((state) => ({
-          items: state.items.filter(item => item.productId !== productId),
-        }));
-      },
+addItem: (product, quantity = 1) => {
 
-      updateQuantity: (productId: string, quantity: number) => {
-        set((state) => ({
-          items: state.items.map(item =>
-            item.productId === productId
-              ? { ...item, quantity: Math.max(1, quantity) }
-              : item
-          ),
-        }));
-      },
+set((state) => {
 
-      clearCart: () => set({ items: [] }),
+const existing = state.items.find(
+(item) => item.productId === product.id
+);
 
-      getSubtotal: () => {
-        return get().items.reduce((sum, item) => sum + (item.product.price * item.quantity), 0);
-      },
+const stock = Number(product.stockQty ?? product.stock ?? 0);
 
-      getGstAmount: () => {
-        return get().items.reduce((sum, item) => {
-          const lineTotal = item.product.price * item.quantity;
-          return sum + (lineTotal * item.product.gstRate / 100);
-        }, 0);
-      },
+const minQty = Number(product.minOrderQty ?? 1);
 
-      getShippingCharges: () => {
-        const subtotal = get().getSubtotal();
-        if (subtotal >= 100000) return 0; // Free shipping over 1L
-        if (subtotal >= 50000) return 2000;
-        return 3500;
-      },
+if (existing) {
 
-      getTotalAmount: () => {
-        return get().getSubtotal() + get().getGstAmount() + get().getShippingCharges();
-      },
+const newQty = Math.min(
+existing.quantity + quantity,
+stock
+);
 
-      getItemCount: () => {
-        return get().items.reduce((sum, item) => sum + item.quantity, 0);
-      },
+return {
+items: state.items.map((item) =>
+item.productId === product.id
+? {
+...item,
+quantity: newQty,
+}
+: item
+),
+};
+
+}
+
+return {
+items: [
+...state.items,
+{
+productId: product.id,
+product,
+quantity: Math.min(
+Math.max(quantity, minQty),
+stock
+),
+},
+],
+};
+
+});
+
+},
+
+removeItem: (productId) => {
+
+set((state) => ({
+
+items: state.items.filter(
+(item) => item.productId !== productId
+),
+
+}));
+
+},
+
+updateQuantity: (productId, quantity) => {
+  console.log("Quantity:", quantity);
+
+  set((state) => ({
+    items: state.items.map((item) => {
+      console.log(item.product);
+
+      if (item.productId !== productId) return item;
+
+      const stock = Number(
+        item.product.stock ?? item.product.stockQty ?? 0
+      );
+
+      const minQty = Number(
+        item.product.minOrderQty ?? 1
+      );
+
+      console.log("Stock:", stock);
+      console.log("Min:", minQty);
+
+      const newQty = Math.min(
+        Math.max(quantity, minQty),
+        stock
+      );
+
+      console.log("New Qty:", newQty);
+
+      return {
+        ...item,
+        quantity: newQty,
+      };
     }),
-    {
-      name: 'jayasree-cart',
-    }
-  )
+  }));
+},
+
+clearCart: () =>
+set({
+items: [],
+}),
+
+getSubtotal: () => {
+
+return get().items.reduce(
+
+(sum, item) =>
+
+sum +
+
+Number(item.product.price) *
+
+Number(item.quantity),
+
+0
+
+);
+
+},
+
+getGstAmount: () => {
+
+return get().items.reduce(
+
+(sum, item) => {
+
+const gst =
+Number(item.product.gstRate ?? 18);
+
+const total =
+Number(item.product.price) *
+Number(item.quantity);
+
+return sum + total * gst / 100;
+
+},
+
+0
+
+);
+
+},
+
+getShippingCharges: () => {
+
+const subtotal =
+get().getSubtotal();
+
+if (subtotal >= 100000)
+return 0;
+
+if (subtotal >= 50000)
+return 2000;
+
+return 3500;
+
+},
+
+getTotalAmount: () => {
+
+return (
+
+get().getSubtotal() +
+
+get().getGstAmount() +
+
+get().getShippingCharges()
+
+);
+
+},
+
+getItemCount: () => {
+
+return get().items.reduce(
+
+(sum, item) =>
+
+sum + Number(item.quantity),
+
+0
+
+);
+
+},
+
+}),
+
+{
+
+name: "jayasree-cart",
+
+}
+
+)
 );

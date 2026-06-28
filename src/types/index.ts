@@ -59,6 +59,7 @@ export interface Product extends BaseEntity {
   minOrderQty: number;
   maxOrderQty: number;
   stockQty: number;
+  stock?: number;  
   reorderLevel: number;
   warehouseId: string;
   brand: string;
